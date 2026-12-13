@@ -37,6 +37,7 @@ public class SecurityConfig {
                         .requestMatchers("/v3/**", "/swagger-ui/**", "/actuator/health/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/traceability").hasAnyAuthority("ROLE_CLIENT", "ROLE_EMPLOYEE")
                         .requestMatchers(HttpMethod.GET, "/api/v1/traceability/orders/*").hasAuthority("ROLE_CLIENT")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/traceability/orders/times").hasAuthority("ROLE_OWNER")
                         .anyRequest().authenticated())
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(authenticationEntryPoint)

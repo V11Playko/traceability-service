@@ -1,7 +1,10 @@
 package com.plazoleta.api.rest;
 
+import com.plazoleta.api.dto.request.OrderTimesRequestDto;
 import com.plazoleta.api.dto.request.TraceabilityRequestDto;
+import com.plazoleta.api.dto.response.OrderTimeResponseDto;
 import com.plazoleta.api.dto.response.TraceabilityResponseDto;
+import com.plazoleta.api.mapper.IOrderTimeResponseMapper;
 import com.plazoleta.api.mapper.ITraceabilityRequestMapper;
 import com.plazoleta.api.mapper.ITraceabilityResponseMapper;
 import com.plazoleta.usecase.traceability.TraceabilityUseCase;
@@ -36,6 +39,7 @@ public class TraceabilityRestController {
     private final TraceabilityUseCase traceabilityUseCase;
     private final ITraceabilityRequestMapper traceabilityRequestMapper;
     private final ITraceabilityResponseMapper traceabilityResponseMapper;
+    private final IOrderTimeResponseMapper orderTimeResponseMapper;
 
     @Operation(summary = "Register an order state change")
     @ApiResponses(value = {
@@ -63,6 +67,20 @@ public class TraceabilityRestController {
         Long idClient = Long.valueOf(authentication.getName());
         return ResponseEntity.ok(traceabilityUseCase.findByOrder(idOrder, idClient).stream()
                 .map(traceabilityResponseMapper::toResponse)
+                .toList());
+    }
+
+    @Operation(summary = "Time between creation and delivery of each delivered order of the list")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Times returned. Orders without a complete history are omitted",
+                    content = @Content),
+            @ApiResponse(responseCode = "400", description = "Invalid request", content = @Content),
+            @ApiResponse(responseCode = "503", description = "Storage unavailable", content = @Content)
+    })
+    @PostMapping("/orders/times")
+    public ResponseEntity<List<OrderTimeResponseDto>> findOrderTimes(@Valid @RequestBody OrderTimesRequestDto request) {
+        return ResponseEntity.ok(traceabilityUseCase.findOrderTimes(request.getOrderIds()).stream()
+                .map(orderTimeResponseMapper::toResponse)
                 .toList());
     }
 }
