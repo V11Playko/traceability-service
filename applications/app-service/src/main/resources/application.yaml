@@ -1,0 +1,31 @@
+server:
+  port: 8094
+spring:
+  application:
+    name: "traceability-service"
+  devtools:
+    add-properties: false
+  profiles:
+    include: null
+jwt:
+  secret: ${KEYSECRET_SECURITY}
+dynamodb:
+  region: ${DYNAMODB_AWS_REGION:us-east-1}
+  access-key: ${DYNAMODB_AWS_ACCESS_KEY_ID}
+  secret-key: ${DYNAMODB_AWS_SECRET_ACCESS_KEY}
+  table-name: ${DYNAMODB_TABLE_NAME:order-traceability}
+springdoc:
+  swagger-ui.path: "/v3/swagger-ui.html"
+  api-docs.path: "/v3/api-docs"
+  show-actuator: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,prometheus"
+  endpoint:
+    health:
+      probes:
+        enabled: true
+cors:
+  allowed-origins: "http://localhost:4200,http://localhost:8080"
